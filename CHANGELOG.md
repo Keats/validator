@@ -1,5 +1,10 @@
 ## Changelog
 
+## Unreleased
+
+- Email validation: require the address-literal (`[ip]`) form to be the whole
+  domain part, rejecting addresses such as `user@example.com[127.0.0.1]`
+
 ## 0.21.0 (2026/07/09)
 
 - Replace dep proc-macro-error2 with proc-macro-error3

@@ -15,8 +15,11 @@ static EMAIL_DOMAIN_RE: LazyLock<Regex> = LazyLock::new(|| {
     ).unwrap()
 });
 // literal form, ipv4 or ipv6 address (SMTP 4.1.3)
+// Anchored at the start so the whole domain part must be the address literal;
+// without `^`, `captures` would match an `[ip]` anywhere, accepting a domain
+// such as `example.com[127.0.0.1]`.
 static EMAIL_LITERAL_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\[([a-fA-F0-9:\.]+)\]\z").unwrap());
+    LazyLock::new(|| Regex::new(r"^\[([a-fA-F0-9:\.]+)\]\z").unwrap());
 
 /// Checks if the domain is a valid domain and if not, check whether it's an IP
 #[must_use]
@@ -169,6 +172,12 @@ mod tests {
             ("example@inv-.alid-.com", false),
             ("example@inv-.-alid.com", false),
             (r#"test@example.com\n\n<script src="x.js">"#, false),
+            // The address-literal form is only valid as the whole domain part;
+            // arbitrary text may not precede the bracketed IP.
+            ("email@example.com[127.0.0.1]", false),
+            ("email@evil[127.0.0.1]", false),
+            ("email@example.com[::1]", false),
+            ("email@foo[2001:db8::1]", false),
             (r#""\\\011"@here.com"#, false),
             (r#""\\\012"@here.com"#, false),
             ("trailingdot@shouldfail.com.", false),
