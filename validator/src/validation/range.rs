@@ -49,6 +49,8 @@ pub trait ValidateRange<T> {
 
 pub trait ValidateRangeType {}
 
+impl ValidateRangeType for std::time::Duration {}
+
 impl<T> ValidateRange<T> for T
 where
     T: PartialEq + PartialOrd + ValidateRangeType,
@@ -150,6 +152,17 @@ mod tests {
     use crate::validation::range::ValidateRangeType;
 
     use super::ValidateRange;
+
+    #[test]
+    fn test_validate_range_duration() {
+        use std::time::Duration;
+
+        let max = Duration::from_secs(1);
+        let value = Duration::from_millis(1001);
+        assert!(max.validate_range(None, Some(max), None, None));
+        assert!(!value.validate_range(None, Some(max), None, None));
+        assert!(!Some(max).validate_range(None, None, Some(max), None));
+    }
 
     #[test]
     fn test_validate_range_generic_ok() {
